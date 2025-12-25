@@ -1,8 +1,16 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once('connect.php');
 $prd = 0;
 if (isset($_SESSION['cart'])) {
     $prd = count($_SESSION['cart']);
+}
+
+if (isset($_SESSION['order_success_message'])) {
+    echo "<script>alert('" . htmlspecialchars($_SESSION['order_success_message']) . "');</script>";
+    unset($_SESSION['order_success_message']);
 }
 
 ?>
@@ -12,7 +20,7 @@ if (isset($_SESSION['cart'])) {
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>FASHION SHOP | Website bán quần áo</title>
+    <title>NAD's HOTEL | Hệ thống đặt phòng khách sạn</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../../images/icon-logo.gif">
     <link rel="stylesheet" type="text/css" href="../../css/model.css">
@@ -28,42 +36,48 @@ if (isset($_SESSION['cart'])) {
 
     <?php
     include("header.php");
-    include("slider.php");
-    include("banner.php");
     ?>
+
+    <!-- HOTEL HERO SECTION: SLIDER -->
+    <div class="hotel-hero">
+        <?php include("slider.php"); ?>
+    </div>
+
+    <?php include("banner.php"); ?>
+
     <main class="main-content">
         <!-- PRODUCT LISTTING | SẢN PHẨM MỚI -->
         <div class="container">
-            <div class="index">
-                <div class="index__category">
-                    <div class="index__header">
-                        <h3 class="index__title">SẢN PHẨM MỚI</h3>
+            <div class="room-showcase">
+                <div class="room-showcase__section">
+                    <div class="room-showcase__header">
+                        <h3 class="room-showcase__title">KHÔNG GIAN NGHỈ DƯỠNG</h3>
                     </div>
-                    <div class="index__grid">
+                    <div class="room-showcase__grid">
                         <?php
-                        $sql = "SELECT id,image,name,price FROM products WHERE category_id=3 AND status = 0";
+                        $sql = "SELECT id, image_url, name, base_price FROM room_types ORDER BY id DESC LIMIT 4";
                         $result = mysqli_query($conn, $sql);
                         while ($kq = mysqli_fetch_assoc($result)) {
                         ?>
-                            <div class="index__item">
-                                <div class="index__card">
-                                    <div class="index__image-wrapper">
-                                        <img class="index__image" src="<?php echo "../../" . $kq['image']; ?>" alt="<?php echo $kq['name']; ?>">
+                            <div class="room-showcase__col">
+                                <div class="room-card">
+                                    <div class="room-card__image-wrapper">
+                                        <img class="room-card__image" src="<?php echo "../../" . $kq['image_url']; ?>" alt="<?php echo $kq['name']; ?>">
                                     </div>
-                                    <div class="index__name">
+                                    <div class="room-card__title">
                                         <?php echo $kq['name']; ?>
                                     </div>
-                                    <div class="index__price">
-                                        Giá: <?php echo number_format($kq['price']); ?> đ
+                                    <div class="room-card__price">
+                                        Giá: <?php echo number_format($kq['base_price']); ?> đ/đêm
                                     </div>
-                                    <div class="index__actions">
+                                    <div class="room-card__actions">
                                         <a href="_cart.php?id=<?php echo $kq['id']; ?>">
-                                            <button type="button" class="index__button">
-                                                Mua hàng
+                                            <button type="button" class="room-card__button">
+                                                Đặt phòng
                                             </button>
                                         </a>
                                         <a href="detail.php?id=<?php echo $kq['id']; ?>">
-                                            <button type="button" class="index__button">Chi tiết</button>
+                                            <button type="button" class="room-card__button">Chi tiết</button>
                                         </a>
                                     </div>
                                 </div>
@@ -72,36 +86,36 @@ if (isset($_SESSION['cart'])) {
                     </div>
                 </div>
 
-                <!-- PRODUCT LISTTING | THỜI TRANG NAM -->
-                <div class="index__category">
-                    <div class="index__header">
-                        <h3 class="index__title">Thời Trang Nam</h3>
+                <!-- PRODUCT LISTTING | PHÒNG CAO CẤP -->
+                <div class="room-showcase__section">
+                    <div class="room-showcase__header">
+                        <h3 class="room-showcase__title">HẠNG PHÒNG SUITE & DELUXE</h3>
                     </div>
-                    <div class="index__grid">
+                    <div class="room-showcase__grid">
                         <?php
-                        $sql = "SELECT id,image,name,price FROM products WHERE category_id=1 LIMIT 8";
+                        $sql = "SELECT id, image_url, name, base_price FROM room_types WHERE base_price >= 1000000 LIMIT 8";
                         $result = mysqli_query($conn, $sql);
                         while ($kq = mysqli_fetch_assoc($result)) {
                         ?>
-                            <div class="index__item">
-                                <div class="index__card">
-                                    <div class="index__image-wrapper">
-                                        <img class="index__image" src="<?php echo "../../" . $kq['image']; ?>" alt="<?php echo $kq['name']; ?>">
+                            <div class="room-showcase__col">
+                                <div class="room-card">
+                                    <div class="room-card__image-wrapper">
+                                        <img class="room-card__image" src="<?php echo "../../" . $kq['image_url']; ?>" alt="<?php echo $kq['name']; ?>">
                                     </div>
-                                    <div class="index__name">
+                                    <div class="room-card__title">
                                         <?php echo $kq['name']; ?>
                                     </div>
-                                    <div class="index__price">
-                                        Giá: <?php echo number_format($kq['price']); ?> đ
+                                    <div class="room-card__price">
+                                        Giá: <?php echo number_format($kq['base_price']); ?> đ/đêm
                                     </div>
-                                    <div class="index__actions">
+                                    <div class="room-card__actions">
                                         <a href="_cart.php?id=<?php echo $kq['id']; ?>">
-                                            <button type="button" class="index__button">
-                                                Mua hàng
+                                            <button type="button" class="room-card__button">
+                                                Đặt phòng
                                             </button>
                                         </a>
-                                        <a href="detail.php?id=<?php echo $kq['id'] ?>">
-                                            <button type="button" class="index__button">Chi Tiết</button>
+                                        <a href="detail.php?id=<?php echo $kq['id']; ?>">
+                                            <button type="button" class="room-card__button">Chi Tiết</button>
                                         </a>
                                     </div>
                                 </div>
@@ -110,36 +124,36 @@ if (isset($_SESSION['cart'])) {
                     </div>
                 </div>
 
-                <!-- PRODUCT LISTTING | THỜI TRANG NỮ -->
-                <div class="index__category">
-                    <div class="index__header">
-                        <h3 class="index__title">Thời Trang Nữ</h3>
+                <!-- PRODUCT LISTTING | PHÒNG TIÊU CHUẨN -->
+                <div class="room-showcase__section">
+                    <div class="room-showcase__header">
+                        <h3 class="room-showcase__title">HẠNG PHÒNG STANDARD</h3>
                     </div>
-                    <div class="index__grid">
+                    <div class="room-showcase__grid">
                         <?php
-                        $sql = "SELECT id,image,name,price FROM products WHERE category_id=2 LIMIT 8";
+                        $sql = "SELECT id, image_url, name, base_price FROM room_types WHERE base_price < 1000000 LIMIT 8";
                         $result = mysqli_query($conn, $sql);
                         while ($kq = mysqli_fetch_assoc($result)) {
                         ?>
-                            <div class="index__item">
-                                <div class="index__card">
-                                    <div class="index__image-wrapper">
-                                        <img class="index__image" src="<?php echo "../../" . $kq['image']; ?>" alt="<?php echo $kq['name']; ?>">
+                            <div class="room-showcase__col">
+                                <div class="room-card">
+                                    <div class="room-card__image-wrapper">
+                                        <img class="room-card__image" src="<?php echo "../../" . $kq['image_url']; ?>" alt="<?php echo $kq['name']; ?>">
                                     </div>
-                                    <div class="index__name">
+                                    <div class="room-card__title">
                                         <?php echo $kq['name']; ?>
                                     </div>
-                                    <div class="index__price">
-                                        Giá: <?php echo number_format($kq['price']); ?> đ
+                                    <div class="room-card__price">
+                                        Giá: <?php echo number_format($kq['base_price']); ?> đ/đêm
                                     </div>
-                                    <div class="index__actions">
+                                    <div class="room-card__actions">
                                         <a href="_cart.php?id=<?php echo $kq['id']; ?>">
-                                            <button type="button" class="index__button">
-                                                Mua hàng
+                                            <button type="button" class="room-card__button">
+                                                Đặt phòng
                                             </button>
                                         </a>
-                                        <a href="detail.php?id=<?php echo $kq['id'] ?>">
-                                            <button type="button" class="index__button">Chi Tiết</button>
+                                        <a href="detail.php?id=<?php echo $kq['id']; ?>">
+                                            <button type="button" class="room-card__button">Chi Tiết</button>
                                         </a>
                                     </div>
                                 </div>
@@ -150,9 +164,23 @@ if (isset($_SESSION['cart'])) {
             </div>
         </div>
     </main>
+
+    <!-- Initialize Swiper -->
+    <script>
+        var swiper = new Swiper(".hotel-slider", {
+            loop: true,
+            autoplay: {
+                delay: 5000,
+            },
+            pagination: {
+                el: ".swiper-pagination",
+                clickable: true,
+            },
+        });
+    </script>
 </body>
 
 <?php 
-include "partner.php";
+//include "partner.php";
 include "footer.php";
 ?>

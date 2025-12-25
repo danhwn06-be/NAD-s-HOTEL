@@ -27,6 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $_SESSION['admin_username'] = $admin['username'];
         $_SESSION['admin_id'] = $admin['id'];
 
+        // Đồng bộ session để Admin có thể truy cập trang chủ như người dùng đã đăng nhập
+        $_SESSION['id-user'] = $admin['id'];
+        $_SESSION['username'] = $admin['username'];
+        $_SESSION['role'] = 1;
+
         // Chuyển hướng đến trang dashboard
         header("Location: index.php");
         exit();

@@ -18,7 +18,8 @@ if (isset($_GET['id'])) {
 
     $id = $_GET['id'];
     // Sử dụng Prepared Statement để tăng cường bảo mật
-    $sql = "SELECT * FROM products WHERE id = ?";
+    // Đổi bảng products -> room_types
+    $sql = "SELECT * FROM room_types WHERE id = ?";
     $stmt = mysqli_prepare($conn, $sql);
     mysqli_stmt_bind_param($stmt, "i", $id);
     mysqli_stmt_execute($stmt);
@@ -33,8 +34,8 @@ if (isset($_GET['id'])) {
             // Nếu chưa có, thêm mới với số lượng là 1
             $_SESSION['cart'][$id] = [
                 'name' => $product['name'],
-                'image' => $product['image'],
-                'price' => ($product['saleprice'] > 0) ? ($product['price'] - ($product['price'] * $product['saleprice'] / 100)) : $product['price'],
+                'image' => $product['image_url'], // Đổi image -> image_url
+                'price' => $product['base_price'], // Đổi price -> base_price, bỏ logic giảm giá cũ
                 'quantity' => 1
             ];
         }

@@ -3,8 +3,8 @@ session_start();
 require_once '../connect.php';
 
 if (isset($_POST['change_pass']) && isset($_SESSION['allow_change_pass'])) {
-    $new_pass = $_POST['new_password'];
-    $confirm_pass = $_POST['confirm_password'];
+    $new_pass = trim($_POST['new_password']);
+    $confirm_pass = trim($_POST['confirm_password']);
     $user_id = $_SESSION['allow_change_pass'];
 
     if ($new_pass !== $confirm_pass) {

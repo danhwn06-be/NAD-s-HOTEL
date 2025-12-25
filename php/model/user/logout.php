@@ -1,14 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-// Xóa các biến session cụ thể của người dùng
-unset($_SESSION['username']);
-unset($_SESSION['id-user']);
-unset($_SESSION['cart']); // **Quan trọng: Xóa giỏ hàng**
-
-// Chuyển hướng người dùng về trang chủ
+session_start();
+session_unset();
+session_destroy();
 header("Location: ../index.php");
 exit();
 ?>

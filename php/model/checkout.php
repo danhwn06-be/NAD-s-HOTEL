@@ -36,38 +36,38 @@ $user_info = mysqli_fetch_assoc($result_user);
 
     <main class="main-content">
         <div class="container">
-            <form action="_checkout.php" method="POST" class="checkout-form">
-                <h1 class="checkout-form__title">Thông Tin Thanh Toán</h1>
-                <div class="checkout-form__grid">
+            <form action="_checkout.php" method="POST" class="booking-checkout">
+                <h1 class="booking-checkout__title">Thông Tin Thanh Toán</h1>
+                <div class="booking-checkout__grid">
                     <!-- Cột thông tin khách hàng -->
-                    <div class="checkout-form__customer-info">
-                        <h2 class="checkout-form__section-title">Thông tin giao hàng</h2>
-                        <div class="checkout-form__group">
-                            <label for="fullname" class="checkout-form__label">Họ và tên</label>
-                            <input type="text" id="fullname" name="fullname" class="checkout-form__input" value="<?php echo htmlspecialchars($user_info['fullname']); ?>" required>
+                    <div class="booking-checkout__customer-info">
+                        <h2 class="booking-checkout__section-title">Thông tin người đặt</h2>
+                        <div class="booking-checkout__group">
+                            <label for="fullname" class="booking-checkout__label">Họ và tên</label>
+                            <input type="text" id="fullname" name="fullname" class="booking-checkout__input" value="<?php echo htmlspecialchars($user_info['fullname']); ?>" required>
                         </div>
-                        <div class="checkout-form__group">
-                            <label for="email" class="checkout-form__label">Email</label>
-                            <input type="email" id="email" name="email" class="checkout-form__input" value="<?php echo htmlspecialchars($user_info['email']); ?>" required>
+                        <div class="booking-checkout__group">
+                            <label for="email" class="booking-checkout__label">Email</label>
+                            <input type="email" id="email" name="email" class="booking-checkout__input" value="<?php echo htmlspecialchars($user_info['email']); ?>" required>
                         </div>
-                        <div class="checkout-form__group">
-                            <label for="phone" class="checkout-form__label">Số điện thoại</label>
-                            <input type="text" id="phone" name="phone" class="checkout-form__input" value="<?php echo htmlspecialchars($user_info['phone']); ?>" required>
+                        <div class="booking-checkout__group">
+                            <label for="phone" class="booking-checkout__label">Số điện thoại</label>
+                            <input type="text" id="phone" name="phone" class="booking-checkout__input" value="<?php echo htmlspecialchars($user_info['phone']); ?>" required>
                         </div>
-                        <div class="checkout-form__group">
-                            <label for="address" class="checkout-form__label">Địa chỉ giao hàng</label>
-                            <input type="text" id="address" name="address" class="checkout-form__input" value="<?php echo htmlspecialchars($user_info['address']); ?>" required>
+                        <div class="booking-checkout__group">
+                            <label for="address" class="booking-checkout__label">Địa chỉ liên hệ</label>
+                            <input type="text" id="address" name="address" class="booking-checkout__input" value="<?php echo htmlspecialchars($user_info['address']); ?>" required>
                         </div>
-                        <div class="checkout-form__group">
-                            <label for="note" class="checkout-form__label">Ghi chú (tùy chọn)</label>
-                            <textarea id="note" name="note" class="checkout-form__textarea"></textarea>
+                        <div class="booking-checkout__group">
+                            <label for="note" class="booking-checkout__label">Ghi chú (tùy chọn)</label>
+                            <textarea id="note" name="note" class="booking-checkout__textarea" placeholder="Ví dụ: Giờ check-in dự kiến, yêu cầu đặc biệt..."></textarea>
                         </div>
                     </div>
 
                     <!-- Cột tóm tắt đơn hàng -->
-                    <div class="checkout-form__order-summary">
-                        <h2 class="checkout-form__section-title">Đơn hàng của bạn</h2>
-                        <table class="checkout-form__order-table">
+                    <div class="booking-checkout__summary">
+                        <h2 class="booking-checkout__section-title">Đơn đặt phòng của bạn</h2>
+                        <table class="booking-checkout__table">
                             <tbody>
                                 <?php
                                 $total_price = 0;
@@ -78,16 +78,16 @@ $user_info = mysqli_fetch_assoc($result_user);
                                     <tr>
                                         <td>
                                             <?php echo $product['name']; ?>
-                                            <span class="checkout-form__quantity">× <?php echo $product['quantity']; ?></span>
+                                            <span class="booking-checkout__quantity">× <?php echo $product['quantity']; ?></span>
                                         </td>
-                                        <td class="checkout-form__subtotal"><?php echo number_format($subtotal); ?> đ</td>
+                                        <td class="booking-checkout__subtotal"><?php echo number_format($subtotal); ?> đ</td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
                             <tfoot>
-                                <tr class="checkout-form__total-row">
+                                <tr class="booking-checkout__total-row">
                                     <th>Tổng cộng</th>
-                                    <td class="checkout-form__total-price"><?php echo number_format($total_price); ?> đ</td>
+                                    <td class="booking-checkout__total-price"><?php echo number_format($total_price); ?> đ</td>
                                 </tr>
                                 <?php
                                 // Nếu có mã giảm giá được áp dụng, hiển thị chi tiết
@@ -95,31 +95,36 @@ $user_info = mysqli_fetch_assoc($result_user);
                                     $discount_amount = $_SESSION['promotion']['discount_amount'];
                                     $new_total = $total_price - $discount_amount;
                                 ?>
-                                    <tr class="checkout-form__discount-row">
+                                    <tr class="booking-checkout__discount-row">
                                         <th>Giảm giá (<?php echo htmlspecialchars($_SESSION['promotion']['code']); ?>)</th>
-                                        <td class="checkout-form__discount-amount">-<?php echo number_format($discount_amount); ?> đ</td>
+                                        <td class="booking-checkout__discount-amount">-<?php echo number_format($discount_amount); ?> đ</td>
                                     </tr>
-                                    <tr class="checkout-form__total-row checkout-form__new-total">
+                                    <tr class="booking-checkout__total-row">
                                         <th>Thành tiền</th>
-                                        <td class="checkout-form__total-price"><?php echo number_format($new_total); ?> đ</td>
+                                        <td class="booking-checkout__total-price"><?php echo number_format($new_total); ?> đ</td>
                                     </tr>
                                 <?php endif; ?>
                             </tfoot>
                         </table>
-                        <input type="text" name="promo_code" placeholder="Nhập mã giảm giá" class="checkout-form__promo-input">
-                        <button type="submit" formaction="_promotion.php" formmethod="POST" class="checkout-form__promo-button">Áp dụng</button>
+                        
+                        <div class="booking-checkout__promo-form">
+                            <input type="text" name="promo_code" placeholder="Nhập mã giảm giá" class="booking-checkout__promo-input">
+                            <button type="submit" formaction="_promotion.php" formmethod="POST" class="booking-checkout__promo-button">Áp dụng</button>
+                        </div>
+
                         <?php if (isset($_SESSION['promo_error'])) : ?>
-                            <p class="checkout-form__promo-error"><?php echo $_SESSION['promo_error']; ?></p>
+                            <p class="booking-checkout__promo-error"><?php echo $_SESSION['promo_error']; ?></p>
                             <?php unset($_SESSION['promo_error']); ?>
                         <?php endif; ?>
-                        <div class="checkout-form__payment-methods">
+
+                        <div class="booking-checkout__payment-methods">
                             <p><strong>Phương thức thanh toán:</strong></p>
                             <label>
                                 <input type="radio" name="payment_method" value="cod" checked>
-                                Thanh toán khi nhận hàng (COD)
+                                Thanh toán tại khách sạn
                             </label>
                         </div>
-                        <button type="submit" class="checkout-form__submit-button">Đặt Hàng</button>
+                        <button type="submit" class="booking-checkout__submit-button">Xác Nhận Đặt Phòng</button>
                     </div>
                 </div>
             </form>

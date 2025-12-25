@@ -1,9 +1,9 @@
+-- Active: 1758338882349@@127.0.0.1@3306@mylishop
 <?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once('connect.php');
-require_once('_price-filter.php');
 
 // Khởi tạo các biến
 $searchKeyword = '';
@@ -17,7 +17,7 @@ if (isset($_POST['search']) && !empty(trim($_POST['search']))) {
     $searchParam = "%" . $searchKeyword . "%";
 
     // Sử dụng Prepared Statement để chống SQL Injection
-    $sql = "SELECT id, image, name, price, saleprice FROM products WHERE name LIKE ?";
+    $sql = "SELECT id, image_url, name, base_price FROM room_types WHERE name LIKE ?";
     $stmt = mysqli_prepare($conn, $sql);
     mysqli_stmt_bind_param($stmt, "s", $searchParam);
     mysqli_stmt_execute($stmt);
@@ -26,14 +26,26 @@ if (isset($_POST['search']) && !empty(trim($_POST['search']))) {
     if ($resultSearch) {
         $totalnumber = mysqli_num_rows($resultSearch);
     }
-} elseif (!empty($price_filter_sql)) {
-    // Xử lý lọc theo giá từ logic trong _price-filter.php
-    $sql = "SELECT id, image, name, price, saleprice FROM products WHERE " . $price_filter_sql;
+} elseif (isset($_GET['price_range'])) {
+    // Xử lý lọc theo giá
+    $range = $_GET['price_range'];
+    $where = "";
+    $title = "";
+    
+    switch ($range) {
+        case 1: $where = "base_price < 500000"; $title = "Dưới 500.000đ"; break;
+        case 2: $where = "base_price BETWEEN 500000 AND 1000000"; $title = "500.000đ - 1.000.000đ"; break;
+        case 3: $where = "base_price BETWEEN 1000000 AND 2000000"; $title = "1.000.000đ - 2.000.000đ"; break;
+        case 4: $where = "base_price > 2000000"; $title = "Trên 2.000.000đ"; break;
+        default: $where = "1=1"; $title = "Tất cả mức giá"; break;
+    }
+
+    $sql = "SELECT id, image_url, name, base_price FROM room_types WHERE " . $where;
     $resultSearch = mysqli_query($conn, $sql);
     if ($resultSearch) {
         $totalnumber = mysqli_num_rows($resultSearch);
     }
-    $searchKeyword = $price_filter_title;
+    $searchKeyword = $title;
 } else {
     $message = "Vui lòng nhập từ khóa tìm kiếm.";
 }
@@ -60,35 +72,35 @@ if (isset($_POST['search']) && !empty(trim($_POST['search']))) {
 
     <main class="main-content">
         <div class="container">
-            <div class="index">
-                <div class="index__category">
-                    <div class="index__header">
-                        <h3 class="index__title">Kết Quả Tìm Kiếm</h3>
+            <div class="room-showcase">
+                <div class="room-showcase__section">
+                    <div class="room-showcase__header">
+                        <h3 class="room-showcase__title">Kết Quả Tìm Kiếm</h3>
                     </div>
-                    <div class="index__grid">
+                    <div class="room-showcase__grid">
                         <?php
                         if ($totalnumber > 0) {
                             while ($kq = mysqli_fetch_assoc($resultSearch)) {
                         ?>
-                                <div class="index__item">
-                                    <div class="index__card">
-                                        <div class="index__image-wrapper">
-                                            <img class="index__image" src="<?php echo "../../" . $kq['image']; ?>" alt="<?php echo $kq['name']; ?>">
+                                <div class="room-showcase__col">
+                                    <div class="room-card">
+                                        <div class="room-card__image-wrapper">
+                                            <img class="room-card__image" src="<?php echo "../../" . $kq['image_url']; ?>" alt="<?php echo $kq['name']; ?>">
                                         </div>
-                                        <div class="index__name">
+                                        <div class="room-card__title">
                                             <?php echo $kq['name']; ?>
                                         </div>
-                                        <div class="index__price">
-                                            Giá: <?php echo number_format($kq['price']); ?> đ
+                                        <div class="room-card__price">
+                                            Giá: <?php echo number_format($kq['base_price']); ?> đ/đêm
                                         </div>
-                                        <div class="index__actions">
+                                        <div class="room-card__actions">
                                             <a href="_cart.php?id=<?php echo $kq['id']; ?>">
-                                                <button type="button" class="index__button">
-                                                    Mua hàng
+                                                <button type="button" class="room-card__button">
+                                                    Đặt phòng
                                                 </button>
                                             </a>
                                             <a href="detail.php?id=<?php echo $kq['id']; ?>">
-                                                <button type="button" class="index__button">Chi tiết</button>
+                                                <button type="button" class="room-card__button">Chi tiết</button>
                                             </a>
                                         </div>
                                     </div>

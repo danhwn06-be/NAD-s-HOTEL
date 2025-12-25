@@ -1,86 +1,53 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once('header.php');
 require_once('../model/connect.php');
+
+if (isset($_GET['delete'])) {
+    $id = (int)$_GET['delete'];
+    mysqli_query($conn, "DELETE FROM contacts WHERE id=$id");
+    header("Location: contacts.php");
+}
 ?>
-
 <div class="contacts__container">
-    <h1 class="contacts__header">Hòm thư Liên Hệ</h1>
-
+    <h1 class="contacts__header">Quản lý Liên Hệ</h1>
     <table class="contacts__table">
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Người Gửi</th>
+                <th>Họ tên</th>
                 <th>Email</th>
-                <th>Tiêu Đề</th>
-                <th>Ngày Gửi</th>
-                <th class="contacts__table-actions">Hành động</th>
+                <th>Tiêu đề</th>
+                <th>Nội dung</th>
+                <th>Ngày gửi</th>
+                <th>Hành động</th>
             </tr>
         </thead>
         <tbody>
             <?php
-            // Thêm cột 'contents' vào câu truy vấn
-            $sql = "SELECT id, name, email, title, contents, created FROM contacts ORDER BY created DESC";
-            $result = mysqli_query($conn, $sql);
-
-            if ($result && mysqli_num_rows($result) > 0) {
+            // Check if table exists first to avoid error if not created
+            $check = mysqli_query($conn, "SHOW TABLES LIKE 'contacts'");
+            if (mysqli_num_rows($check) > 0) {
+                $result = mysqli_query($conn, "SELECT * FROM contacts ORDER BY created DESC");
                 while ($row = mysqli_fetch_assoc($result)) {
             ?>
-                    <tr>
-                        <td><?php echo $row['id']; ?></td>
-                        <td><?php echo htmlspecialchars($row['name']); ?></td>
-                        <td><?php echo htmlspecialchars($row['email']); ?></td>
-                        <td><?php echo htmlspecialchars($row['title']); ?></td>
-                        <td><?php echo date("d/m/Y H:i", strtotime($row['created'])); ?></td>
-                        <td class="contacts__table-actions">
-                            <button class="contacts__action-link js-view-contact" 
-                                    data-title="<?php echo htmlspecialchars($row['title']); ?>"
-                                    data-content="<?php echo htmlspecialchars($row['contents']); ?>"
-                                    title="Xem chi tiết">
-                                Xem tin nhắn
-                            </button>
-                        </td>
-                    </tr>
-            <?php
+                <tr>
+                    <td><?php echo $row['id']; ?></td>
+                    <td><?php echo htmlspecialchars($row['name']); ?></td>
+                    <td><?php echo htmlspecialchars($row['email']); ?></td>
+                    <td><?php echo htmlspecialchars($row['title']); ?></td>
+                    <td><?php echo nl2br(htmlspecialchars($row['contents'])); ?></td>
+                    <td><?php echo $row['created']; ?></td>
+                    <td class="contacts__table-actions">
+                        <a href="contacts.php?delete=<?php echo $row['id']; ?>" class="contacts__action-link" onclick="return confirm('Xóa liên hệ này?');">Xóa</a>
+                    </td>
+                </tr>
+            <?php 
                 }
             } else {
-                echo "<tr><td colspan='6' style='text-align:center;'>Chưa có tin nhắn liên hệ nào.</td></tr>";
+                echo "<tr><td colspan='7'>Bảng contacts chưa được tạo hoặc chưa có dữ liệu.</td></tr>";
             }
             ?>
         </tbody>
     </table>
 </div>
-
-<!-- Modal dùng chung để hiển thị nội dung -->
-<div id="contactModal" class="contacts__modal">
-    <div class="contacts__modal-content">
-        <span class="contacts__modal-close">&times;</span>
-        <h2 id="modalTitle" class="contacts__modal-title"></h2>
-        <div id="modalBody" class="contacts__modal-body"></div>
-    </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const modal = document.getElementById("contactModal");
-    const viewButtons = document.querySelectorAll(".js-view-contact");
-    const closeModal = document.querySelector(".contacts__modal-close");
-
-    viewButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            document.getElementById('modalTitle').textContent = this.dataset.title;
-            document.getElementById('modalBody').innerHTML = this.dataset.content.replace(/\n/g, '<br>');
-            modal.style.display = "block";
-        });
-    });
-
-    closeModal.onclick = function() { modal.style.display = "none"; }
-
-    window.onclick = function(event) {
-        if (event.target == modal) { modal.style.display = "none"; }
-    }
-});
-</script>

@@ -25,7 +25,7 @@ function sendEmail($to, $name, $subject, $content) {
         $mail->CharSet    = 'UTF-8';
 
         // --- Người gửi và Người nhận ---
-        $mail->setFrom('st.anhdan09@gmail.com', 'FASHION SHOP'); 
+        $mail->setFrom('st.anhdan09@gmail.com', "NAD's HOTEL"); 
         $mail->addAddress($to, $name);                          
 
         // --- Nội dung ---

@@ -1,5 +1,6 @@
 <?php
 session_start();
+$is_in_user_folder = true;
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -12,32 +13,33 @@ session_start();
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
 <body>
-    <div class="container">
-        <div class="login-page">
-            <form class="login-form" action="_forgot_password.php" method="post">
-                <h1 class="login-form__title">Quên Mật Khẩu</h1>
-                <p style="text-align: center; margin-bottom: 20px;">
-                    Nhập email hoặc tên đăng nhập của bạn để tìm kiếm tài khoản.
-                </p>
+    <?php include("../header.php"); ?>
 
-                <?php if(isset($_GET['error'])): ?>
-                    <p style="color: red; text-align: center;"><?php echo htmlspecialchars($_GET['error']); ?></p>
-                <?php endif; ?>
+    <div class="auth-container">
+        <form class="auth-form" action="_forgot_password.php" method="post">
+            <h2 class="auth-form__title">Quên Mật Khẩu</h2>
+            <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                Nhập email hoặc tên đăng nhập của bạn để tìm kiếm tài khoản.
+            </p>
 
-                <div class="login-form__group">
-                    <div class="login-form__input-wrapper">
-                        <i class="fa fa-user login-form__icon"></i>
-                        <input type="text" name="username_or_email" class="login-form__input" placeholder="Email hoặc Tên đăng nhập" required />
-                    </div>
+            <?php if(isset($_GET['error'])): ?>
+                <p style="color: red; text-align: center; margin-bottom: 15px;"><?php echo htmlspecialchars($_GET['error']); ?></p>
+            <?php endif; ?>
+
+            <div class="auth-form__group">
+                <div class="auth-form__input-wrapper">
+                    <i class="fa fa-user auth-form__icon"></i>
+                    <input type="text" name="username_or_email" class="auth-form__input" placeholder="Email hoặc Tên đăng nhập" required />
                 </div>
+            </div>
 
-                <button type="submit" name="submit_forgot" class="login-form__button">Tiếp tục</button>
-                
-                <div class="login-form__footer">
-                    <a href="login.php">Quay lại đăng nhập</a>
-                </div>
-            </form>
-        </div>
+            <button type="submit" name="submit_forgot" class="auth-form__button">Tiếp tục</button>
+            
+            <div class="auth-form__footer">
+                <a href="login.php" class="auth-form__link">Quay lại đăng nhập</a>
+            </div>
+        </form>
     </div>
+    <?php include("../footer.php"); ?>
 </body>
 </html>
